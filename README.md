@@ -134,7 +134,7 @@ exodus passwd -d       # remove the password, the web UI opens without login
 | `/opt/etc/exodus/rci.token` | the access token of the RCI on KeeneticOS 5.2 |
 | `/opt/etc/exodus/run/` | working directory of the core: profile for startup, providers, dashboard |
 | `/opt/share/exodus/` | scripts and the web UI |
-| `/opt/libexec/exodus/` | `mihomo` and `yq` |
+| `/opt/libexec/exodus/` | `mihomo`, `yq` and `exodus-web` (a link to lighttpd under its own name) |
 | `/tmp/exodus/log/` | logs of the app, the core and the update |
 
 ## Special Thanks

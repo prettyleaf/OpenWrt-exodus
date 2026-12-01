@@ -134,7 +134,7 @@ exodus passwd -d       # удалить пароль, веб-интерфейс 
 | `/opt/etc/exodus/rci.token` | токен доступа к RCI на KeeneticOS 5.2 |
 | `/opt/etc/exodus/run/` | рабочий каталог ядра: профиль запуска, провайдеры, панель |
 | `/opt/share/exodus/` | скрипты и веб-интерфейс |
-| `/opt/libexec/exodus/` | `mihomo` и `yq` |
+| `/opt/libexec/exodus/` | `mihomo`, `yq` и `exodus-web` (ссылка на lighttpd под своим именем) |
 | `/tmp/exodus/log/` | логи приложения, ядра и обновления |
 
 ## Благодарности

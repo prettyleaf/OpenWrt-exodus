@@ -430,16 +430,19 @@ auto_update() {
 }
 
 web() {
-	local port pid ret
+	local port pid ret bin
 	case "$1" in
 		start)
 			pid_alive "$WEB_PID_PATH" && return 0
 			prepare_files
 			port=$(cfg_get .web.port)
-			if ! command -v lighttpd > /dev/null 2>&1; then
+			if ! bin=$(command -v lighttpd); then
 				echo "lighttpd is not installed"
 				return 1
 			fi
+			# a name of its own: S80lighttpd of entware stops and finds its server with killall and pidof lighttpd
+			# linked on every start, an upgraded lighttpd is another file
+			ln -f "$bin" "$WEB_BIN" 2> /dev/null || cp -f "$bin" "$WEB_BIN" || return 1
 			sed -e "s|@PORT@|${port:-9099}|g" \
 				-e "s|@WWW@|$SHARE_DIR/www|g" \
 				-e "s|@RUN@|$RUN_TMP|g" \
@@ -448,7 +451,7 @@ web() {
 				"$LIGHTTPD_CONF" > "$RUN_TMP/lighttpd.conf"
 			# lighttpd of entware and its libpcre2 differ in symbol versions, the loader warns about it on every start
 			# a file and not a pipe: the daemon keeps stderr open
-			lighttpd -f "$RUN_TMP/lighttpd.conf" 2> "$RUN_TMP/lighttpd.err"
+			"$WEB_BIN" -f "$RUN_TMP/lighttpd.conf" 2> "$RUN_TMP/lighttpd.err"
 			ret=$?
 			grep -v 'no version information available' "$RUN_TMP/lighttpd.err" >&2
 			rm -f "$RUN_TMP/lighttpd.err"

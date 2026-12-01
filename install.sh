@@ -274,6 +274,8 @@ trap 'rm -rf "$temp_dir"' EXIT
 # dependencies from entware, curl and jq are needed by the installer itself
 step "Installing packages"
 opkg update > /dev/null 2>&1 || warn "opkg update failed"
+s80_lighttpd="/opt/etc/init.d/S80lighttpd"
+[ -e "$s80_lighttpd" ] && s80_existed=1 || s80_existed=0
 # libcurl goes with curl: opkg upgrades curl alone, and a new curl with an old libcurl fails with "undefined symbol"
 opkg install libcurl curl jq ca-bundle ipset iptables ip-full lighttpd lighttpd-mod-cgi || fail "package install failed"
 if curl --version 2>&1 | grep -q -i -e 'symbol lookup error' -e 'undefined symbol' -e 'error while loading shared libraries'; then
@@ -565,6 +567,15 @@ fi
 step "Restarting"
 info "web ui"
 "$share_dir/exodus" web restart
+# the service of the lighttpd package: exodus runs its own server, and on port 80 it hides the router panel
+# after the web restart: the stop kills every process named lighttpd, exodus-web is not one of them now
+# no server.port in the config is port 80, the default of lighttpd; rc.unslung starts only executable S* files
+s80_port=$(awk -F= '/^[[:space:]]*server\.port[[:space:]]*=/ { sub(/#.*/, "", $2); gsub(/[^0-9]/, "", $2); p = $2 } END { print p }' /opt/etc/lighttpd/lighttpd.conf 2> /dev/null)
+if [ -x "$s80_lighttpd" ] && { [ "$s80_existed" = 0 ] || [ "${s80_port:-80}" = 80 ]; }; then
+	chmod -x "$s80_lighttpd"
+	"$s80_lighttpd" stop > /dev/null 2>&1
+	info "turned off $s80_lighttpd, exodus does not need it; to turn it on: chmod +x $s80_lighttpd && $s80_lighttpd start"
+fi
 if [ "$was_running" = 1 ] || [ "$(config_get .config.enabled)" = "true" ]; then
 	info "service"
 	"$share_dir/exodus" restart

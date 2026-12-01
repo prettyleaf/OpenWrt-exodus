@@ -27,6 +27,7 @@ LIGHTTPD_CONF="$SHARE_DIR/lighttpd.conf"
 LIBEXEC_DIR="$EXODUS_OPT/libexec/exodus"
 PROG="$LIBEXEC_DIR/mihomo"
 YQ="$LIBEXEC_DIR/yq"
+WEB_BIN="$LIBEXEC_DIR/exodus-web"
 
 # settings and profiles, kept on update
 HOME_DIR="$EXODUS_OPT/etc/exodus"
