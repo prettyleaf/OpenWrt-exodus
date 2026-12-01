@@ -572,8 +572,9 @@ info "web ui"
 # no server.port in the config is port 80, the default of lighttpd; rc.unslung starts only executable S* files
 s80_port=$(awk -F= '/^[[:space:]]*server\.port[[:space:]]*=/ { sub(/#.*/, "", $2); gsub(/[^0-9]/, "", $2); p = $2 } END { print p }' /opt/etc/lighttpd/lighttpd.conf 2> /dev/null)
 if [ -x "$s80_lighttpd" ] && { [ "$s80_existed" = 0 ] || [ "${s80_port:-80}" = 80 ]; }; then
-	chmod -x "$s80_lighttpd"
+	# the stop first: a file without x does not run
 	"$s80_lighttpd" stop > /dev/null 2>&1
+	chmod -x "$s80_lighttpd"
 	info "turned off $s80_lighttpd, exodus does not need it; to turn it on: chmod +x $s80_lighttpd && $s80_lighttpd start"
 fi
 if [ "$was_running" = 1 ] || [ "$(config_get .config.enabled)" = "true" ]; then
