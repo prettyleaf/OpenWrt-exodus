@@ -1,13 +1,23 @@
 {
   "dev": {
-    "en": [
-        "Fake-IP only in Settings → Proxy: only the domains that get a fake-ip address and the networks of the proxy rules of the profile (IP-CIDR, SRC-IP-CIDR, rule sets with IP addresses) go to the core, the rest goes directly past it, so Russian sites and torrents do not load the core and the router. With fake-ip-filter-mode: whitelist the profile chooses the domains."
-    ],
-    "ru": [
-        "«Только Fake-IP» в «Настройки → Прокси»: в ядро идут только домены, получившие адрес fake-ip, и сети прокси-правил профиля (IP-CIDR, SRC-IP-CIDR, наборы правил с IP-адресами), остальное идёт напрямую мимо него, так что российские сайты и торренты не нагружают ядро и роутер. С fake-ip-filter-mode: whitelist домены выбирает профиль."
-    ]
+    "en": [],
+    "ru": []
   },
   "releases": [
+    {
+      "version": "1.31.2",
+      "date": "2026-12-01",
+      "en": [
+        "Important: the web UI of Exodus runs as exodus-web and the S80lighttpd service of Entware is turned off. That service took port 80 of the router panel, and its stop also stopped the web UI of Exodus.",
+        "Names of devices, Wi-Fi points and parental control work on KeeneticOS 4.3.10 and 5.1.9: they close the RCI to local requests, Exodus takes the same data from ndmc.",
+        "Fake-IP only in Settings → Proxy: only the domains that get a fake-ip address and the networks of the proxy rules of the profile (IP-CIDR, SRC-IP-CIDR, rule sets with IP addresses) go to the core, the rest goes directly past it, so Russian sites and torrents do not load the core and the router. With fake-ip-filter-mode: whitelist the profile chooses the domains."
+      ],
+      "ru": [
+        "Важно: веб-интерфейс Exodus работает как exodus-web, а служба S80lighttpd из Entware выключается. Она занимала порт 80 панели роутера, а её остановка останавливала и веб-интерфейс Exodus.",
+        "Имена устройств, точки Wi-Fi и родительский контроль работают на KeeneticOS 4.3.10 и 5.1.9: они закрывают RCI для локальных запросов, Exodus берёт те же данные из ndmc.",
+        "«Только Fake-IP» в «Настройки → Прокси»: в ядро идут только домены, получившие адрес fake-ip, и сети прокси-правил профиля (IP-CIDR, SRC-IP-CIDR, наборы правил с IP-адресами), остальное идёт напрямую мимо него, так что российские сайты и торренты не нагружают ядро и роутер. С fake-ip-filter-mode: whitelist домены выбирает профиль."
+      ]
+    },
     {
       "version": "1.31.1",
       "date": "2026-11-21",
