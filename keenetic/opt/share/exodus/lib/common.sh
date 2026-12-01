@@ -213,25 +213,71 @@ rci_request() {
 
 # keenetic rci, the path follows the cli: show/ip/hotspot is "show ip hotspot"
 # 401 and 403 mean a missing or revoked token: a new one is issued and the request is repeated once
+# 4.3.10 and 5.1.9 refuse every request on the loopback (403 0x1867), ndmc gives the same command then
 rci_get() {
 	local token out code
 	token=$(cat "$RCI_TOKEN_PATH" 2> /dev/null)
 	out=$(rci_request "$1" "$token")
 	code="${out##*[!0-9]}"
-	if [ "$code" = 401 ] || [ "$code" = 403 ]; then
-		token=$(rci_token_issue "$token") || return 1
+	if { [ "$code" = 401 ] || [ "$code" = 403 ]; } && rci_token_supported && token=$(rci_token_issue "$token"); then
 		out=$(rci_request "$1" "$token")
 		code="${out##*[!0-9]}"
 	fi
-	[ "$code" = 200 ] || return 1
-	printf '%s\n' "${out%?"$code"}"
+	if [ "$code" = 200 ]; then
+		printf '%s\n' "${out%?"$code"}"
+	else
+		ndmc_json "$1"
+	fi
+}
+
+# the text answer of ndmc as the json of the rci: "key: value" lines, a child has its colon further right
+# a repeated key is a list, host and station are lists always as in the rci; "Interface, name = X:" is the key X
+ndmc_json() {
+	local out
+	command -v ndmc > /dev/null 2>&1 || return 1
+	out=$(ndmc -c "$(echo "$1" | tr '/' ' ')" 2> /dev/null | tr -d '\033' | awk '
+		function pop() { if (!child[sp]) print "\t" path[sp]; sp-- }
+		{ gsub(/\[K/, ""); sub(/[ \t\r]+$/, "") }
+		/error\[[0-9]+\]:/ { failed = 1; exit }
+		/^[ \t]*$/ { next }
+		{
+			i = index($0, ": ")
+			if (i == 0 && substr($0, length($0)) == ":") i = length($0)
+			col = i
+			line = i ? substr($0, 1, i - 1) : $0
+			value = i ? substr($0, i + 2) : ""
+			sub(/^[ \t]+/, "", line)
+			# "port, name = 1:" and "interface, link = yes:": the key ends at the comma, its children are aligned to it
+			if (j = index(line, ", ")) {
+				if (i) col = index($0, ",")
+				if (substr(line, j + 2, 7) == "name = ") { line = substr(line, j + 9); gsub(/"/, "", line) }
+				else line = substr(line, 1, j - 1)
+			}
+			while (sp > 0 && pcol[sp] >= col) pop()
+			parent = sp ? path[sp] : ""
+			if (sp) child[sp] = 1
+			p = (sp ? parent "\t" : "") line "\t" (count[parent SUBSEP line]++ + 0)
+			if (value != "") print value "\t" p
+			else { sp++; pcol[sp] = col; path[sp] = p; child[sp] = 0 }
+		}
+		END { if (failed) exit 1; while (sp > 0) pop() }' | jq -n -R -c '
+		reduce (inputs | split("\t")) as $f (null;
+			setpath($f[1:] | to_entries | map(if .key % 2 == 1 then (.value | tonumber) else .value end);
+				$f[0] | if . == "yes" then true elif . == "no" then false else . end))
+		| select(. != null)
+		| walk(if type == "object" then with_entries(
+			if (.value | type) == "array" and (.value | length) == 1 and (.key == "host" or .key == "station" | not)
+			then .value |= .[0] else . end) else . end)' 2> /dev/null)
+	[ -n "$out" ] || return 1
+	printf '%s\n' "$out"
 }
 
 # tokens came with keeneticos 5.2, ndmc of older firmware logs an error on their commands
 rci_token_supported() {
 	local release major minor
 	command -v ndmc > /dev/null 2>&1 || return 1
-	release=$(keenetic_version | jq -r '.release // .title // empty' 2> /dev/null)
+	# not keenetic_version: it asks rci_get, and rci_get asks this
+	release=$({ cat "$KEENETIC_VERSION_PATH" 2> /dev/null || ndmc_version; } | jq -r '.release // .title // empty' 2> /dev/null)
 	major="${release%%.*}"
 	minor="${release#*.}"
 	minor="${minor%%.*}"

@@ -101,7 +101,7 @@ The **Dashboard** tab shows [MIBoard](https://github.com/blagodaren/miboard), th
 2. Mihomo starts and is restarted if it crashes. The memory limit is set on Settings → Mihomo: `GOMEMLIMIT` is half of the RAM by default, the file limit is 40000 on arm64 and 10000 on mips.
 3. When the core listens on its ports, the iptables and ipset rules and the TPROXY route are turned on.
 4. NDM rebuilds iptables on many events. The rules are restored by the hook `/opt/etc/ndm/netfilter.d/50-exodus.sh`, and every 15 seconds they are checked by the watcher (`watch`), which also updates the subscription, runs the scheduled restart and clears the logs over the size limit.
-5. Names of devices, Wi-Fi points and parental control come from the RCI of the router. KeeneticOS 5.2 asks for an access token there: Exodus issues its own one through `ndmc` (the token `exodus` in **Users and access**) and issues a new one when it is deleted. The uninstaller deletes it.
+5. Names of devices, Wi-Fi points and parental control come from the RCI of the router. KeeneticOS 5.2 asks for an access token there: Exodus issues its own one through `ndmc` (the token `exodus` in **Users and access**) and issues a new one when it is deleted. The uninstaller deletes it. KeeneticOS 4.3.10 and 5.1.9 close the RCI to local requests, Exodus then takes the same data from `ndmc`.
 
 ## Uninstall
 
