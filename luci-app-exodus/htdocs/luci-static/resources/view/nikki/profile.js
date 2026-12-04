@@ -26,9 +26,16 @@ return view.extend({
 
         let m, s, o, so;
 
-        m = new form.Map('nikki');
+        m = new form.Map('nikki', _('Profiles'));
+        m.renderContents = async function (...args) {
+            return nikki.compactHelp(await form.Map.prototype.renderContents.apply(this, args), ['_hard_update']);
+        };
 
         s = m.section(form.NamedSection, 'config', 'config', _('Profile'));
+        s.render = function () {
+            return form.NamedSection.prototype.render.apply(this, arguments).then(node =>
+                E('div', { id: 'exodus-upload' }, [node]));
+        };
 
         o = s.option(form.FileUpload, '_upload_profile', _('Upload Profile'));
         o.browser = true;
@@ -58,16 +65,38 @@ return view.extend({
         };
 
         s = m.section(form.GridSection, 'subscription', _('Subscription'));
+        s.render = function () {
+            return form.GridSection.prototype.render.apply(this, arguments).then(node =>
+                E('div', { id: 'exodus-subscriptions' }, [node]));
+        };
         s.addremove = true;
         s.anonymous = true;
         s.sortable = true;
         // descriptions are for the edit dialog, not for the table
         s.nodescriptions = true;
         s.modaltitle = _('Edit Subscription');
+        s.renderMoreOptionsModal = async function (id, ev) {
+            const trigger = ev?.target?.closest('button') || document.activeElement;
+            await form.GridSection.prototype.renderMoreOptionsModal.call(this, id, ev);
+            nikki.focusSubscriptionDialog(trigger);
+        };
+        s.addModalOptions = function (section) {
+            const fields = ['name', 'user_agent', 'send_hwid', 'update_interval'];
+            for (const option of section.children) {
+                if (!fields.includes(option.option)) continue;
+                const renderFrame = option.renderFrame;
+                option.renderFrame = function (...args) {
+                    return nikki.compactHelp(renderFrame.apply(this, args), fields);
+                };
+            }
+        };
 
         o = s.option(form.Value, 'name', _('Subscription Name'), _('Replaced with the title of the provider when it sends one.'));
         o.rmempty = false;
         o.textvalue = function (section_id) {
+            if (uci.get('nikki', section_id, 'url') === 'http://example.com/default.yaml') {
+                return E('span', [this.cfgvalue(section_id) ?? '', ' · ', _('Example, not configured')]);
+            }
             return E('span', {}, [nikki.providerLogo(meta[section_id]?.logo, 24), this.cfgvalue(section_id) ?? '']);
         };
 
@@ -91,12 +120,10 @@ return view.extend({
         o.optional = true;
         o.readonly = true;
         o.textvalue = function (section_id) {
-            // the info of the last successful update stays when an update fails
             const failed = uci.get('nikki', section_id, 'success') === '0';
             return E('div', {}, [
-                this.cfgvalue(section_id) ?? '-',
-                failed ? E('div', { style: 'color: red' }, [_('Update failed')]) : '',
-                E('div', { style: 'opacity: .7' }, [intervalText(meta, section_id)])
+                failed ? E('strong', { 'data-tone': 'off' }, [_('Update failed')]) : (this.cfgvalue(section_id) ?? '-'),
+                E('div', [intervalText(meta, section_id)])
             ]);
         };
 
@@ -156,6 +183,11 @@ return view.extend({
             return form.Value.prototype.renderWidget.apply(this, arguments);
         };
 
-        return m.render();
+        return nikki.accessibleMap(m).render().then(node => {
+            if (['#exodus-upload', '#exodus-subscriptions'].includes(window.location.hash)) {
+                requestAnimationFrame(() => node.querySelector(window.location.hash)?.scrollIntoView());
+            }
+            return nikki.withNavigation('profile', node);
+        });
     }
 });

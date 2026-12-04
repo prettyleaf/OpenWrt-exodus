@@ -32,32 +32,29 @@ return view.extend({
         const running = data[0].running;
         const url = data[1];
 
-        const open = E('button', { type: 'button', class: 'btn cbi-button cbi-button-action', disabled: !running || !url ? '' : null }, [_('Open in a new tab')]);
+        const open = E('button', { type: 'button', class: 'btn cbi-button', 'data-tone': 'info', disabled: !running || !url ? '' : null }, [_('Open in a new tab')]);
         open.addEventListener('click', () => nikki.openDashboard());
         const update = E('button', { type: 'button', class: 'btn cbi-button cbi-button-positive', disabled: !running ? '' : null }, [_('Update Dashboard')]);
         update.addEventListener('click', ui.createHandlerFn(this, function () {
             return nikki.updateDashboard();
         }));
 
-        const header = E('div', { style: 'display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5em; margin-bottom: .75em' }, [
-            E('h2', { name: 'content', style: 'margin: 0' }, [_('Dashboard')]),
-            E('div', { style: 'display: flex; flex-wrap: wrap; gap: .5em' }, [update, open])
-        ]);
+        const header = E('h2', { name: 'content' }, [_('Dashboard')]);
+        const actions = E('div', { class: 'exodus-actions' }, [update, open]);
 
         let body;
         if (!running) {
-            const power = E('button', { type: 'button', class: 'btn cbi-button cbi-button-apply' }, [_('Turn on the service')]);
-            power.addEventListener('click', ui.createHandlerFn(this, async function () {
-                await nikki.power(true);
-                // the core starts and downloads the dashboard the first time
-                setTimeout(() => window.location.reload(), 3000);
-            }));
-            body = E('div', { class: 'cbi-section' }, [
-                E('p', [_('The dashboard is available when the service is running.')]),
-                E('p', [power])
+            body = E('div', { class: 'exodus-panel exodus-dashboard-notice' }, [
+                E('h3', { 'data-tone': 'off' }, [_('Exodus is stopped')]),
+                E('p', { class: 'exodus-measure' }, [_('The dashboard is served by Mihomo. Start Exodus from the overview to use it.')]),
+                E('a', { class: 'btn cbi-button', 'data-tone': 'info', href: L.url('admin/services/nikki/config') }, [_('Go to Exodus overview')])
             ]);
         } else if (!url) {
-            body = E('div', { class: 'cbi-section' }, [E('p', [_('API has not been configured')])]);
+            body = E('div', { class: 'exodus-overview' }, [
+                E('h3', { 'data-tone': 'info' }, [_('API has not been configured')]),
+                E('p', { class: 'exodus-measure' }, [_('Enable the Mihomo API and dashboard in the active configuration.')]),
+                E('a', { class: 'btn cbi-button', href: L.url('admin/services/nikki/advanced') }, [_('Advanced')])
+            ]);
         } else if (window.location.protocol === 'https:' && url.startsWith('http:')) {
             // a page over https can not show the http page of the core
             body = E('div', { class: 'cbi-section' }, [
@@ -75,7 +72,7 @@ return view.extend({
             body = frame;
         }
 
-        return E([], [header, body]);
+        return nikki.withNavigation('dashboard', E([], [header, running && url ? actions : '', body]));
     },
 
     handleSaveApply: null,

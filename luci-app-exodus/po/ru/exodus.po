@@ -160,6 +160,12 @@ msgstr "Сменить ядро"
 msgid "Check for Updates"
 msgstr "Проверить обновления"
 
+msgid "Checking for updates…"
+msgstr "Проверяем обновления…"
+
+msgid "Try again using Check for Updates."
+msgstr "Нажмите «Проверить обновления», чтобы повторить попытку."
+
 #: applications/luci-app-nikki/htdocs/luci-static/resources/view/nikki/editor.js:29
 msgid "Choose File"
 msgstr "Выбрать файл"
@@ -174,7 +180,7 @@ msgstr "Выберите другое ядро и нажмите «Сменит�
 
 #: applications/luci-app-nikki/htdocs/luci-static/resources/view/nikki/log.js:29
 msgid "Clear At Stop"
-msgstr ""
+msgstr "Очищать при остановке"
 
 #: applications/luci-app-nikki/htdocs/luci-static/resources/view/nikki/log.js:58
 #: applications/luci-app-nikki/htdocs/luci-static/resources/view/nikki/log.js:91
@@ -221,7 +227,7 @@ msgstr "Алгоритм кэша DNS"
 
 #: applications/luci-app-nikki/htdocs/luci-static/resources/view/nikki/mixin.js:228
 msgid "DNS Config"
-msgstr "Настройки DNS"
+msgstr "DNS"
 
 #: applications/luci-app-nikki/htdocs/luci-static/resources/view/nikki/mixin.js:242
 msgid "DNS Listen"
@@ -467,7 +473,7 @@ msgstr "Истекает"
 
 #: applications/luci-app-nikki/htdocs/luci-static/resources/view/nikki/mixin.js:95
 msgid "External Control Config"
-msgstr "Настройки внешнего управления"
+msgstr "Внешнее управление"
 
 #: applications/luci-app-exodus/htdocs/luci-static/resources/view/nikki/update.js:66
 msgid "Failed to check for updates:"
@@ -549,7 +555,7 @@ msgstr "Макс. размер GSO"
 #: applications/luci-app-nikki/htdocs/luci-static/resources/view/nikki/app.js:130
 #: applications/luci-app-nikki/htdocs/luci-static/resources/view/nikki/mixin.js:27
 msgid "General Config"
-msgstr "Основные настройки"
+msgstr "Основные"
 
 #: applications/luci-app-nikki/htdocs/luci-static/resources/view/nikki/log.js:124
 msgid "Generate & Download"
@@ -585,7 +591,7 @@ msgstr "Автообновление GeoX"
 
 #: applications/luci-app-nikki/htdocs/luci-static/resources/view/nikki/mixin.js:576
 msgid "GeoX Config"
-msgstr "Настройки GeoX"
+msgstr "GeoX"
 
 #: applications/luci-app-nikki/htdocs/luci-static/resources/view/nikki/mixin.js:608
 msgid "GeoX Update Interval"
@@ -662,7 +668,7 @@ msgstr "Не активен"
 
 #: applications/luci-app-nikki/htdocs/luci-static/resources/view/nikki/mixin.js:138
 msgid "Inbound Config"
-msgstr "Настройки входящих"
+msgstr "Входящие подключения"
 
 #: applications/luci-app-nikki/htdocs/luci-static/resources/view/nikki/proxy.js:110
 msgid "Inbound Interface"
@@ -710,8 +716,20 @@ msgid "Log Level"
 msgstr "Уровень логирования"
 
 #: applications/luci-app-exodus/htdocs/luci-static/resources/view/nikki/update.js:123
-msgid "Low flash space mode: remove the current core before installing the new one"
-msgstr "Режим «мало места»: удалить текущее ядро перед установкой нового"
+msgid "Low flash space"
+msgstr "Мало места"
+
+msgid "Removes the current core first. The proxy stays off until the new core is installed."
+msgstr "Сначала удаляется текущее ядро. Прокси не работает до установки нового."
+
+msgid "Versions"
+msgstr "Версии"
+
+msgid "Update settings"
+msgstr "Параметры обновления"
+
+msgid "Help: %s"
+msgstr "Справка: %s"
 
 #: applications/luci-app-nikki/htdocs/luci-static/resources/view/nikki/app.js:130
 msgid "MAC or IP address. An IP address of a known device is saved as its MAC, so both IPv4 and IPv6 traffic of the device is matched, an IP address of an unknown device matches only that address. Kept in sync with LAN Access Control on the Advanced page."
@@ -973,7 +991,7 @@ msgstr "Прокси роутера"
 
 #: applications/luci-app-nikki/htdocs/luci-static/resources/view/nikki/mixin.js:459
 msgid "Rule Config"
-msgstr "Настройки правил"
+msgstr "Правила"
 
 #: applications/luci-app-nikki/htdocs/luci-static/resources/view/nikki/mixin.js:42
 #: applications/luci-app-nikki/htdocs/luci-static/resources/view/nikki/mixin.js:282
@@ -1026,11 +1044,11 @@ msgstr "Единица ограничения размера журнала"
 
 #: applications/luci-app-nikki/htdocs/luci-static/resources/view/nikki/app.js:114
 msgid "Scheduled Restart"
-msgstr "Запланированный перезапуск"
+msgstr "Перезапуск по расписанию"
 
 #: applications/luci-app-nikki/htdocs/luci-static/resources/view/nikki/app.js:117
 msgid "Scheduled Restart Cron"
-msgstr "Cron-выражение"
+msgstr "Расписание перезапуска (cron)"
 
 #: applications/luci-app-nikki/htdocs/luci-static/resources/view/nikki/log.js:81
 #: applications/luci-app-nikki/htdocs/luci-static/resources/view/nikki/log.js:114
@@ -1071,7 +1089,7 @@ msgstr "Определять Redir-Host"
 
 #: applications/luci-app-nikki/htdocs/luci-static/resources/view/nikki/mixin.js:400
 msgid "Sniffer Config"
-msgstr "Настройки сниффера"
+msgstr "Сниффер"
 
 #: applications/luci-app-nikki/htdocs/luci-static/resources/view/nikki/mixin.js:198
 msgid "Stack"
@@ -1157,7 +1175,7 @@ msgstr "Порт TPROXY"
 
 #: applications/luci-app-nikki/htdocs/luci-static/resources/view/nikki/mixin.js:187
 msgid "TUN Config"
-msgstr "Настройки TUN"
+msgstr "TUN"
 
 #: applications/luci-app-nikki/htdocs/luci-static/resources/view/nikki/proxy.js:206
 msgid "TUN Interval"
@@ -1174,7 +1192,7 @@ msgstr "Тайм-аут TUN"
 
 #: applications/luci-app-nikki/htdocs/luci-static/resources/view/nikki/app.js:122
 msgid "Test Profile"
-msgstr "Проверить профиль"
+msgstr "Проверять профиль перед запуском"
 
 #: applications/luci-app-exodus/htdocs/luci-static/resources/view/nikki/update.js:98
 msgid "The current core will be removed before the new one is installed. If the update fails, the proxy will not work until the update is done again. Continue?"
@@ -1445,3 +1463,276 @@ msgstr "LuCI открыт по HTTPS, а ядро отдаёт панель по
 #: applications/luci-app-exodus/htdocs/luci-static/resources/view/nikki/app.js
 msgid "No profile to start: add a subscription or upload a file on the Profile page, then choose it here."
 msgstr "Нет профиля для запуска: добавьте подписку или загрузите файл на странице «Профиль», затем выберите его здесь."
+
+msgid "Add a profile, then select it below and save and apply your changes."
+msgstr "Добавьте профиль, выберите его ниже, затем нажмите «Сохранить и применить»."
+
+msgid "Add subscription"
+msgstr "Добавить подписку"
+
+msgid "All LAN devices"
+msgstr "Все устройства LAN"
+
+msgid "All LAN devices except the selected ones"
+msgstr "Все устройства LAN, кроме выбранных"
+
+msgid "All devices except selected"
+msgstr "Кроме выбранных"
+
+msgid "Apply this file and interrupt the proxy briefly?"
+msgstr "Применить файл? Работа прокси может ненадолго прерваться."
+
+msgid "Choose an existing file to view or edit it."
+msgstr "Выберите файл для просмотра или редактирования."
+
+msgid "Could not confirm that Exodus started."
+msgstr "Не удалось подтвердить запуск Exodus."
+
+msgid "Could not confirm that Exodus stopped."
+msgstr "Не удалось подтвердить остановку Exodus."
+
+msgid "Could not read the file:"
+msgstr "Не удалось прочитать файл:"
+
+msgid "Could not write the file. Exodus was not restarted:"
+msgstr "Не удалось записать файл. Exodus не перезапускался:"
+
+msgid "Custom LAN rules"
+msgstr "Расширенные правила LAN"
+
+msgid "Discard unsaved changes to this file?"
+msgstr "Отменить несохранённые изменения в файле?"
+
+msgid "Enable the Mihomo API and dashboard in the active configuration."
+msgstr "Включите API и панель Mihomo в активной конфигурации."
+
+msgid "Example, not configured"
+msgstr "пример, не настроен"
+
+msgid "Exodus is stopped"
+msgstr "Exodus остановлен"
+
+msgid "File"
+msgstr "Файл"
+
+msgid "File contents"
+msgstr "Содержимое файла"
+
+msgid "File saved and apply requested. Check the system log for service status."
+msgstr "Файл сохранён. Команда применения отправлена. Состояние службы смотрите в журнале."
+
+msgid "File saved, but applying it failed:"
+msgstr "Файл сохранён, но применить его не удалось:"
+
+msgid "File saved."
+msgstr "Файл сохранён."
+
+msgid "Go to Exodus overview"
+msgstr "К обзору Exodus"
+
+msgid "LAN proxy is off"
+msgstr "LAN-прокси выключен"
+
+msgid "LAN scope at startup"
+msgstr "Охват LAN при запуске"
+
+msgid "Installed revision is newer"
+msgstr "Установленная сборка новее"
+
+msgid "Last update succeeded."
+msgstr "Последнее обновление прошло успешно."
+
+msgid "No LAN devices"
+msgstr "Ни одного устройства LAN"
+
+msgid "No update recorded."
+msgstr "В журнале пока нет обновлений."
+
+msgid "Not configured"
+msgstr "Не настроен"
+
+msgid "Only selected devices"
+msgstr "Только выбранные"
+
+msgid "Only the selected LAN devices"
+msgstr "Только выбранные устройства LAN"
+
+msgid "Open system log"
+msgstr "Открыть системный журнал"
+
+msgid "Profile settings"
+msgstr "Настройки профиля"
+
+msgid "Read update log"
+msgstr "Открыть журнал обновления"
+
+msgid "Read-only access"
+msgstr "Доступ только для чтения"
+
+msgid "Reading file…"
+msgstr "Чтение файла…"
+
+msgid "Save and apply your changes before starting Exodus."
+msgstr "Сохраните и примените изменения перед запуском Exodus."
+
+msgid "Save and reload Exodus"
+msgstr "Сохранить и применить"
+
+msgid "Save and restart Exodus"
+msgstr "Сохранить и перезапустить Exodus"
+
+msgid "Save file"
+msgstr "Сохранить файл"
+
+msgid "Saving file…"
+msgstr "Сохранение файла…"
+
+msgid "Saving writes the file. Reload or restart to apply it to Exodus."
+msgstr "Сохранение только записывает файл. Чтобы изменения вступили в силу, примените их или перезапустите Exodus."
+
+msgid "Section:"
+msgstr "Раздел:"
+
+msgid "Service details"
+msgstr "Подробнее о службе"
+
+msgid "Start Exodus"
+msgstr "Запустить Exodus"
+
+msgid "Start Exodus to update the dashboard."
+msgstr "Запустите Exodus, чтобы обновить панель."
+
+msgid "Stop Exodus"
+msgstr "Остановить"
+
+msgid "The dashboard is served by Mihomo. Start Exodus from the overview to use it."
+msgstr "Панель работает через Mihomo. Чтобы открыть её, запустите Exodus на экране обзора."
+
+msgid "The service did not accept the request."
+msgstr "Служба не приняла команду."
+
+msgid "The update log has no final result."
+msgstr "Итога обновления в журнале пока нет."
+
+msgid "The update process did not start."
+msgstr "Не удалось запустить обновление."
+
+msgid "Update failed:"
+msgstr "Обновление не удалось:"
+
+msgid "Update in progress. Do not disconnect the router."
+msgstr "Идёт обновление. Не выключайте роутер."
+
+msgid "Update succeeded. Check for updates to refresh the versions above."
+msgstr "Обновление прошло успешно. Нажмите «Проверить обновления», чтобы сверить версии."
+
+msgid "Updates come from Exodus releases. Settings, profiles and subscriptions are kept."
+msgstr "Обновления берутся из релизов Exodus. Настройки, профили и подписки сохраняются."
+
+msgid "Upload a file"
+msgstr "Загрузить файл"
+
+msgid "Use a MAC or IP address. A known IP is saved as a MAC and matches both IPv4 and IPv6. Unknown IPs match only that address."
+msgstr "Укажите MAC- или IP-адрес. Известный IP заменяется на MAC: правило действует для IPv4 и IPv6. Неизвестный IP действует только для указанного адреса."
+
+msgid "Advanced Settings"
+msgstr "Расширенные настройки"
+
+msgid "Core version"
+msgstr "Версия ядра"
+
+msgid "Documentation"
+msgstr "Документация"
+
+msgid "Exodus Log"
+msgstr "Журнал"
+
+msgid "Exodus version"
+msgstr "Версия Exodus"
+
+msgid "LAN devices"
+msgstr "Устройства LAN"
+
+msgid "LAN scope"
+msgstr "Охват LAN"
+
+msgid "Overview"
+msgstr "Обзор"
+
+msgid "Profiles"
+msgstr "Профили"
+
+msgid "Proxy is running"
+msgstr "Работает"
+
+msgid "Proxy is stopped"
+msgstr "Остановлена"
+
+msgid "Saved LAN scope: %s"
+msgstr "Сохранённый охват: %s"
+
+msgid "Select a profile, then save and apply to enable startup."
+msgstr "Выберите профиль и нажмите «Сохранить и применить», чтобы стала доступна кнопка запуска."
+
+msgid "Startup options"
+msgstr "Параметры запуска"
+
+msgid "Service status"
+msgstr "Состояние службы"
+
+msgid "Service status unavailable"
+msgstr "Состояние службы недоступно"
+
+msgid "Check the system log for details."
+msgstr "Подробности можно посмотреть в журнале."
+
+msgid "Connection details are available on the dashboard."
+msgstr "Данные о подключениях доступны в панели управления."
+
+msgid "Add a profile and select it below to start the proxy."
+msgstr "Чтобы запустить прокси, добавьте профиль и выберите его ниже."
+
+msgid "A profile is selected. You can start the proxy."
+msgstr "Профиль выбран. Можно запустить прокси."
+
+msgid "No profile selected"
+msgstr "Не выбран"
+
+msgid "Selected profile unavailable"
+msgstr "Выбранный профиль недоступен"
+
+msgid "Profile and LAN rules"
+msgstr "Профиль и правила LAN"
+
+msgid "Clear the log? This cannot be undone."
+msgstr "Очистить журнал? Это действие нельзя отменить."
+
+msgid "Select a profile"
+msgstr "Выберите профиль"
+
+msgid "Autostart enabled"
+msgstr "Включён"
+
+msgid "Autostart disabled"
+msgstr "Выключен"
+
+msgid "Updates"
+msgstr "Обновления"
+
+msgid "Settings tabs"
+msgstr "Вкладки настроек"
+
+msgid "Move up"
+msgstr "Переместить выше"
+
+msgid "Move down"
+msgstr "Переместить ниже"
+
+msgid "Skip to content"
+msgstr "Перейти к содержимому"
+
+msgid "Pause live updates"
+msgstr "Приостановить автообновление"
+
+msgid "No updates available."
+msgstr "Обновлений нет."

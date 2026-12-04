@@ -5,6 +5,28 @@
 'require network';
 'require tools.nikki as nikki';
 
+function collapsible(section, initiallyOpen) {
+    let details;
+    section.render = async function (...args) {
+        const node = await form.NamedSection.prototype.render.apply(this, args);
+        node.querySelector(':scope > h3')?.remove();
+        nikki.compactHelp(node, ['fake_ip_only', '_hwid']);
+        details = E('details', { class: 'exodus-group', open: (details?.open ?? initiallyOpen) ? '' : null }, [
+            E('summary', [E('h3', [this.title])]), node
+        ]);
+        return details;
+    };
+    section.parse = async function (...args) {
+        try {
+            return await form.NamedSection.prototype.parse.apply(this, args);
+        } catch (err) {
+            if (details) details.open = true;
+            throw err;
+        }
+    };
+    return section;
+}
+
 return view.extend({
     load: function () {
         return Promise.all([
@@ -26,11 +48,11 @@ return view.extend({
 
         let m, s, o, so;
 
-        m = new form.Map('nikki', _('Advanced'), `<div class="alert-message warning">${_('These settings are for experienced users only. Do not change anything here unless you know exactly what you are doing: wrong values can break the proxy or the internet access of the whole network.')}</div>`);
+        m = new form.Map('nikki', _('Advanced Settings'), `<div class="alert-message warning">${_('These settings are for experienced users only. Do not change anything here unless you know exactly what you are doing: wrong values can break the proxy or the internet access of the whole network.')}</div>`);
 
-        s = m.section(form.NamedSection, 'proxy', 'proxy', _('Proxy Config'));
+        s = collapsible(m.section(form.NamedSection, 'proxy', 'proxy', _('Proxy Config')), true);
 
-        s.tab('proxy', _('Proxy Config'));
+        s.tab('proxy', _('General Config'));
 
         o = s.taboption('proxy', form.Flag, 'enabled', _('Enable'));
         o.rmempty = false;
@@ -227,7 +249,7 @@ return view.extend({
             };
         }
 
-        s = m.section(form.NamedSection, 'mixin', 'mixin', _('Mixin Option'));
+        s = collapsible(m.section(form.NamedSection, 'mixin', 'mixin', _('Mixin Option')), false);
 
         s.tab('general', _('General Config'));
 
@@ -836,7 +858,7 @@ return view.extend({
         o = s.taboption('mixin_file_content', form.Flag, 'mixin_file_content', _('Enable'), _('Please go to the editor tab to edit the file for mixin'));
         o.rmempty = false;
 
-        s = m.section(form.NamedSection, 'procd', 'procd', _('procd Config'));
+        s = collapsible(m.section(form.NamedSection, 'procd', 'procd', _('procd Config')), false);
 
         s.tab('general', _('General Config'));
 
@@ -911,6 +933,9 @@ return view.extend({
         o = s.taboption('environment_variable', form.Flag, 'env_skip_system_ipv6_check', _('Skip System IPv6 Check'));
         o.rmempty = false;
 
-        return m.render();
+        return nikki.accessibleMap(m).render().then(node => {
+            node.classList.add('exodus-advanced');
+            return nikki.withNavigation('advanced', node);
+        });
     }
 });

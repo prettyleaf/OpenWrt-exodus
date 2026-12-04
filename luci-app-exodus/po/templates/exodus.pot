@@ -153,6 +153,12 @@ msgstr ""
 msgid "Check for Updates"
 msgstr ""
 
+msgid "Checking for updates…"
+msgstr ""
+
+msgid "Try again using Check for Updates."
+msgstr ""
+
 #: applications/luci-app-nikki/htdocs/luci-static/resources/view/nikki/editor.js:29
 msgid "Choose File"
 msgstr ""
@@ -703,7 +709,19 @@ msgid "Log Level"
 msgstr ""
 
 #: applications/luci-app-exodus/htdocs/luci-static/resources/view/nikki/update.js:123
-msgid "Low flash space mode: remove the current core before installing the new one"
+msgid "Low flash space"
+msgstr ""
+
+msgid "Removes the current core first. The proxy stays off until the new core is installed."
+msgstr ""
+
+msgid "Versions"
+msgstr ""
+
+msgid "Update settings"
+msgstr ""
+
+msgid "Help: %s"
 msgstr ""
 
 #: applications/luci-app-nikki/htdocs/luci-static/resources/view/nikki/app.js:130
@@ -1437,4 +1455,277 @@ msgstr ""
 
 #: applications/luci-app-exodus/htdocs/luci-static/resources/view/nikki/app.js
 msgid "No profile to start: add a subscription or upload a file on the Profile page, then choose it here."
+msgstr ""
+
+msgid "Add a profile, then select it below and save and apply your changes."
+msgstr ""
+
+msgid "Add subscription"
+msgstr ""
+
+msgid "All LAN devices"
+msgstr ""
+
+msgid "All LAN devices except the selected ones"
+msgstr ""
+
+msgid "All devices except selected"
+msgstr ""
+
+msgid "Apply this file and interrupt the proxy briefly?"
+msgstr ""
+
+msgid "Choose an existing file to view or edit it."
+msgstr ""
+
+msgid "Could not confirm that Exodus started."
+msgstr ""
+
+msgid "Could not confirm that Exodus stopped."
+msgstr ""
+
+msgid "Could not read the file:"
+msgstr ""
+
+msgid "Could not write the file. Exodus was not restarted:"
+msgstr ""
+
+msgid "Custom LAN rules"
+msgstr ""
+
+msgid "Discard unsaved changes to this file?"
+msgstr ""
+
+msgid "Enable the Mihomo API and dashboard in the active configuration."
+msgstr ""
+
+msgid "Example, not configured"
+msgstr ""
+
+msgid "Exodus is stopped"
+msgstr ""
+
+msgid "File"
+msgstr ""
+
+msgid "File contents"
+msgstr ""
+
+msgid "File saved and apply requested. Check the system log for service status."
+msgstr ""
+
+msgid "File saved, but applying it failed:"
+msgstr ""
+
+msgid "File saved."
+msgstr ""
+
+msgid "Go to Exodus overview"
+msgstr ""
+
+msgid "LAN proxy is off"
+msgstr ""
+
+msgid "LAN scope at startup"
+msgstr ""
+
+msgid "Installed revision is newer"
+msgstr ""
+
+msgid "Last update succeeded."
+msgstr ""
+
+msgid "No LAN devices"
+msgstr ""
+
+msgid "No update recorded."
+msgstr ""
+
+msgid "Not configured"
+msgstr ""
+
+msgid "Only selected devices"
+msgstr ""
+
+msgid "Only the selected LAN devices"
+msgstr ""
+
+msgid "Open system log"
+msgstr ""
+
+msgid "Profile settings"
+msgstr ""
+
+msgid "Read update log"
+msgstr ""
+
+msgid "Read-only access"
+msgstr ""
+
+msgid "Reading file…"
+msgstr ""
+
+msgid "Save and apply your changes before starting Exodus."
+msgstr ""
+
+msgid "Save and reload Exodus"
+msgstr ""
+
+msgid "Save and restart Exodus"
+msgstr ""
+
+msgid "Save file"
+msgstr ""
+
+msgid "Saving file…"
+msgstr ""
+
+msgid "Saving writes the file. Reload or restart to apply it to Exodus."
+msgstr ""
+
+msgid "Section:"
+msgstr ""
+
+msgid "Service details"
+msgstr ""
+
+msgid "Start Exodus"
+msgstr ""
+
+msgid "Start Exodus to update the dashboard."
+msgstr ""
+
+msgid "Stop Exodus"
+msgstr ""
+
+msgid "The dashboard is served by Mihomo. Start Exodus from the overview to use it."
+msgstr ""
+
+msgid "The service did not accept the request."
+msgstr ""
+
+msgid "The update log has no final result."
+msgstr ""
+
+msgid "The update process did not start."
+msgstr ""
+
+msgid "Update failed:"
+msgstr ""
+
+msgid "Update in progress. Do not disconnect the router."
+msgstr ""
+
+msgid "Update succeeded. Check for updates to refresh the versions above."
+msgstr ""
+
+msgid "Updates come from Exodus releases. Settings, profiles and subscriptions are kept."
+msgstr ""
+
+msgid "Upload a file"
+msgstr ""
+
+msgid "Use a MAC or IP address. A known IP is saved as a MAC and matches both IPv4 and IPv6. Unknown IPs match only that address."
+msgstr ""
+
+msgid "Advanced Settings"
+msgstr ""
+
+msgid "Core version"
+msgstr ""
+
+msgid "Documentation"
+msgstr ""
+
+msgid "Exodus Log"
+msgstr ""
+
+msgid "Exodus version"
+msgstr ""
+
+msgid "LAN devices"
+msgstr ""
+
+msgid "LAN scope"
+msgstr ""
+
+msgid "Overview"
+msgstr ""
+
+msgid "Profiles"
+msgstr ""
+
+msgid "Proxy is running"
+msgstr ""
+
+msgid "Proxy is stopped"
+msgstr ""
+
+msgid "Saved LAN scope: %s"
+msgstr ""
+
+msgid "Select a profile, then save and apply to enable startup."
+msgstr ""
+
+msgid "Startup options"
+msgstr ""
+
+msgid "Service status"
+msgstr ""
+
+msgid "Service status unavailable"
+msgstr ""
+
+msgid "Check the system log for details."
+msgstr ""
+
+msgid "Connection details are available on the dashboard."
+msgstr ""
+
+msgid "Add a profile and select it below to start the proxy."
+msgstr ""
+
+msgid "A profile is selected. You can start the proxy."
+msgstr ""
+
+msgid "No profile selected"
+msgstr ""
+
+msgid "Selected profile unavailable"
+msgstr ""
+
+msgid "Profile and LAN rules"
+msgstr ""
+
+msgid "Clear the log? This cannot be undone."
+msgstr ""
+
+msgid "Select a profile"
+msgstr ""
+
+msgid "Autostart enabled"
+msgstr ""
+
+msgid "Autostart disabled"
+msgstr ""
+
+msgid "Updates"
+msgstr ""
+
+msgid "Settings tabs"
+msgstr ""
+
+msgid "Move up"
+msgstr ""
+
+msgid "Move down"
+msgstr ""
+
+msgid "Skip to content"
+msgstr ""
+
+msgid "Pause live updates"
+msgstr ""
+
+msgid "No updates available."
 msgstr ""

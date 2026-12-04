@@ -56,12 +56,13 @@ return view.extend({
         o = s.taboption('app_log', form.Button, 'clear_app_log');
         o.inputstyle = 'negative';
         o.inputtitle = _('Clear Log');
-        o.onclick = function (_, section_id) {
-            m.lookupOption('_app_log', section_id)[0].getUIElement(section_id).setValue('');
-            return nikki.clearAppLog();
+        o.onclick = function (ev, section_id) {
+            if (!confirm(_('Clear the log? This cannot be undone.'))) return;
+            return nikki.clearAppLog().then(() => appOption.getUIElement(section_id)?.setValue(''));
         };
 
-        o = s.taboption('app_log', form.TextValue, '_app_log');
+        o = s.taboption('app_log', form.TextValue, '_app_log', _('App Log'));
+        o.readonly = true;
         o.rows = 25;
         o.wrap = false;
         o.load = function (section_id) {
@@ -70,12 +71,7 @@ return view.extend({
         o.write = function (section_id, formvalue) {
             return true;
         };
-        poll.add(L.bind(function () {
-            const option = this;
-            return L.resolveDefault(nikki.getAppLog()).then(function (log) {
-                option.getUIElement('log').setValue(log);
-            });
-        }, o));
+        const appOption = o;
 
         o = s.taboption('app_log', form.Button, 'scroll_app_log_to_bottom');
         o.inputtitle = _('Scroll To Bottom');
@@ -89,12 +85,13 @@ return view.extend({
         o = s.taboption('core_log', form.Button, 'clear_core_log');
         o.inputstyle = 'negative';
         o.inputtitle = _('Clear Log');
-        o.onclick = function (_, section_id) {
-            m.lookupOption('_core_log', section_id)[0].getUIElement(section_id).setValue('');
-            return nikki.clearCoreLog();
+        o.onclick = function (ev, section_id) {
+            if (!confirm(_('Clear the log? This cannot be undone.'))) return;
+            return nikki.clearCoreLog().then(() => coreOption.getUIElement(section_id)?.setValue(''));
         };
 
-        o = s.taboption('core_log', form.TextValue, '_core_log');
+        o = s.taboption('core_log', form.TextValue, '_core_log', _('Core Log'));
+        o.readonly = true;
         o.rows = 25;
         o.wrap = false;
         o.load = function (section_id) {
@@ -103,12 +100,7 @@ return view.extend({
         o.write = function (section_id, formvalue) {
             return true;
         };
-        poll.add(L.bind(function () {
-            const option = this;
-            return L.resolveDefault(nikki.getCoreLog()).then(function (log) {
-                option.getUIElement('log').setValue(log);
-            });
-        }, o));
+        const coreOption = o;
 
         o = s.taboption('core_log', form.Button, 'scroll_core_log_to_bottom');
         o.inputtitle = _('Scroll To Bottom');
@@ -120,7 +112,7 @@ return view.extend({
         s.tab('debug_log', _('Debug Log'));
 
         o = s.taboption('debug_log', form.Button, '_generate_download_debug_log');
-        o.inputstyle = 'negative';
+        o.inputstyle = 'action';
         o.inputtitle = _('Generate & Download');
         o.onclick = function () {
             return nikki.debug().then(function () {
@@ -143,6 +135,37 @@ return view.extend({
             });
         };
 
-        return m.render();
+        let paused = false;
+        let generation = 0;
+        const refresh = async () => {
+            if (paused || !m.root?.isConnected) return;
+            const request = ++generation;
+            const logs = await Promise.all([nikki.getAppLog(), nikki.getCoreLog()]);
+            if (paused || request !== generation) return;
+            [appOption, coreOption].forEach((option, index) => {
+                const widget = option.getUIElement('log');
+                if (logs[index] != null && widget && widget.getValue() !== logs[index]) widget.setValue(logs[index]);
+            });
+        };
+        m.renderContents = async function (...args) {
+            const node = await form.Map.prototype.renderContents.apply(this, args);
+            const buttons = ['app_log', 'core_log'].map(tab => {
+                const button = E('button', { type: 'button', class: 'btn cbi-button exodus-log-pause', 'aria-pressed': String(paused),
+                    click: () => {
+                        paused = !paused;
+                        generation++;
+                        buttons.forEach(btn => btn.setAttribute('aria-pressed', String(paused)));
+                        if (paused) poll.remove(refresh);
+                        else { poll.add(refresh); refresh(); }
+                    } }, [_('Pause live updates')]);
+                node.querySelector(`[data-tab="${tab}"][data-tab-title]`).prepend(E('div', { class: 'exodus-log-controls' }, [button]));
+                return button;
+            });
+            return node;
+        };
+        return nikki.accessibleMap(m).render().then(node => {
+            poll.add(refresh);
+            return nikki.withNavigation('log', node);
+        });
     }
 });

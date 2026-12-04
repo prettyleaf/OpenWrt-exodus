@@ -14,7 +14,7 @@
         }
     },
     "admin/services/nikki/config": {
-        "title": "App Config",
+        "title": "Overview",
         "order": 10,
         "action": {
             "type": "view",
@@ -30,7 +30,7 @@
         }
     },
     "admin/services/nikki/profile": {
-        "title": "Profile",
+        "title": "Profiles",
         "order": 20,
         "action": {
             "type": "view",
@@ -38,7 +38,7 @@
         }
     },
     "admin/services/nikki/advanced": {
-        "title": "Advanced",
+        "title": "Advanced Settings",
         "order": 30,
         "action": {
             "type": "view",
@@ -54,7 +54,7 @@
         }
     },
     "admin/services/nikki/log": {
-        "title": "Log",
+        "title": "Exodus Log",
         "order": 50,
         "action": {
             "type": "view",
@@ -62,7 +62,7 @@
         }
     },
     "admin/services/nikki/update": {
-        "title": "Update",
+        "title": "Updates",
         "order": 60,
         "action": {
             "type": "view",
