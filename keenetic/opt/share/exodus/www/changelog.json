@@ -1,13 +1,19 @@
 {
   "dev": {
-    "en": [
-        "A new layout of the Status page after the redesign of OpenWrt: the state of the service with the profile, the devices, autostart and the core in one row, the profile, autostart and the mode as rows of a form, the tabs in a bar."
-    ],
-    "ru": [
-        "Новая раскладка страницы «Статус» по мотивам редизайна OpenWrt: состояние сервиса с профилем, устройствами, автозапуском и ядром в одной строке, профиль, автозапуск и режим строками формы, вкладки на панели."
-    ]
+    "en": [],
+    "ru": []
   },
   "releases": [
+    {
+      "version": "1.31.3",
+      "date": "2026-12-05",
+      "en": [
+        "A new layout of the Status page after the redesign of OpenWrt: the state of the service with the profile, the devices, autostart and the core in one row, the profile, autostart and the mode as rows of a form, the tabs in a bar."
+      ],
+      "ru": [
+        "Новая раскладка страницы «Статус» по мотивам редизайна OpenWrt: состояние сервиса с профилем, устройствами, автозапуском и ядром в одной строке, профиль, автозапуск и режим строками формы, вкладки на панели."
+      ]
+    },
     {
       "version": "1.31.2",
       "date": "2026-12-01",
