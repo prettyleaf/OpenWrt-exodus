@@ -1,0 +1,35 @@
+/* the colors of the exodus web ui of the other routers (shadcn neutral) for miboard, given to it by the theme= link parameter */
+/* rpcd (luci.nikki dashboard_theme) copies it next to the panel, the custom css of miboard still wins */
+:root {
+    --deep: light-dark(#fafafa, #0a0a0a);
+    --page: light-dark(#ffffff, #0a0a0a);
+    --card: light-dark(#ffffff, #171717);
+    --raised: light-dark(#f5f5f5, #262626);
+    --text: light-dark(#0a0a0a, #fafafa);
+    --text-2: light-dark(#525252, #a3a3a3);
+    --text-3: light-dark(#737373, #a3a3a3);
+    --line: light-dark(#e5e5e5, rgb(255 255 255 / 0.1));
+    --line-strong: light-dark(#d4d4d4, rgb(255 255 255 / 0.15));
+    --field: light-dark(#ffffff, rgb(255 255 255 / 0.05));
+    --field-border: light-dark(#e5e5e5, rgb(255 255 255 / 0.15));
+    --selected: light-dark(#f5f5f5, #262626);
+    --selected-border: light-dark(#171717, #e5e5e5);
+    --selected-text: light-dark(#171717, #fafafa);
+    --hover: light-dark(#f5f5f5, #262626);
+    --nav-active: light-dark(#f5f5f5, #262626);
+    --table-head: light-dark(#fafafa, #171717);
+    --accent: light-dark(#171717, #e5e5e5);
+    --accent-ink: light-dark(#171717, #fafafa);
+    --on-accent: light-dark(#fafafa, #171717);
+    --good: light-dark(#16a34a, #4ade80);
+    --bad: light-dark(#dc2626, #f87171);
+    --bad-fill: light-dark(#dc2626, #dc2626);
+    --warning: light-dark(#d97706, #fbbf24);
+    --warning-surface: color-mix(in oklab, var(--warning) 10%, var(--card));
+    --warning-border: color-mix(in oklab, var(--warning) 45%, var(--line));
+    --btn: light-dark(#171717, #e5e5e5);
+    --on-btn: light-dark(#fafafa, #171717);
+    --map-ocean: light-dark(#fafafa, #0a0a0a);
+    --map-land: light-dark(#e5e5e5, #262626);
+    --map-border: light-dark(#d4d4d4, #404040);
+}
