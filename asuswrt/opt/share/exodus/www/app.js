@@ -59,6 +59,7 @@ function _(text) {
 // lucide icons (ISC license), only the ones the pages use
 const ICONS = {
     'play': '<polygon points="6 3 20 12 6 21 6 3"/>',
+    'power': '<path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/>',
     'square': '<rect width="14" height="14" x="5" y="5" rx="2"/>',
     'rotate-cw': '<path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/>',
     'refresh-cw': '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
@@ -1337,16 +1338,46 @@ function providerCard() {
     ]));
 }
 
+// what the saved config runs, in short: the profile, the devices, autostart and the core
+function facts() {
+    const fact = (title, value, tone) => E('div', {class: 'fact'}, [E('dt', {}, title), E('dd', {'data-tone': tone || null}, value)]);
+    const c = state.config;
+    const s = state.status || {};
+    const count = (c.proxy.access_items || []).length;
+    let devices;
+    if (!c.proxy.enabled) devices = _('Proxy off');
+    else if (c.proxy.access_mode === 'include') devices = `${_('Only selected')} · ${count}`;
+    else devices = count ? `${_('All except selected')} · ${count}` : _('All devices');
+    const core = s.core_version ? `${CORE_TITLES[s.core_type] || s.core_type || 'Mihomo'} ${s.core_version}` : '—';
+    return E('dl', {class: 'facts'}, [
+        fact(_('Profile'), profileTitle(c.config.profile) || '—'),
+        fact(_('Devices'), devices),
+        fact(_('Autostart'), c.config.enabled ? _('Enabled') : _('Disabled'), c.config.enabled ? 'on' : null),
+        fact(_('Core'), core)
+    ]);
+}
+
+// the state of the service with its icon, the facts of the saved config next to it
+function serviceState() {
+    const s = state.status;
+    const view = !s ? 'unknown' : s.running ? 'on' : 'off';
+    let text = '';
+    if (view === 'off') text = _('The traffic goes directly, start the service to turn the proxy on.');
+    else if (view === 'on') text = !state.config.proxy.enabled ? _('The proxy is turned off in Settings, the traffic goes directly.')
+        : s.hijack ? _('The connections are shown in the dashboard.') : _('The core runs, the rules of the proxy are not applied yet.');
+    return E('div', {class: 'service-body'}, [
+        E('div', {class: 'service-state', 'data-tone': view === 'on' ? 'on' : null}, [
+            E('span', {class: 'state-icon'}, icon('power')),
+            E('div', {}, [E('strong', {}, {unknown: _('Unknown'), off: _('Stopped'), on: _('Running')}[view]), text ? E('p', {}, text) : null])
+        ]),
+        facts()
+    ]);
+}
+
 function pageStatus() {
     const status = () => state.status || {};
-    const service = card({class: 'service-panel', title: _('Service'), content: [
-        live(() => {
-            const s = status();
-            const proxy = !state.status ? _('Unknown') : !s.running ? _('Stopped') : !state.config.proxy.enabled ? _('Off') : s.hijack ? _('Active') : _('Inactive');
-            return E('dl', {class: 'service-facts'}, [
-                E('div', {}, [E('dt', {}, _('Core')), E('dd', {class: 'service-core-details'}, [E('span', {class: 'service-core-type'}, CORE_TITLES[s.core_type] || s.core_type || 'Mihomo'), E('span', {class: 'fact-meta'}, s.core_version || '—')])]),
-                E('div', {}, [E('dt', {}, _('Proxy')), E('dd', {}, E('span', {id: 'service-status', class: `badge status-block ${s.running && s.hijack && state.config.proxy.enabled ? 'badge-success' : 'badge-secondary'}`}, proxy))])]);
-        }, () => [status().core_version, status().core_type, status().running, status().hijack, !!state.status, state.config.proxy.enabled]),
+    const service = card({class: 'service-panel', title: _('Service status'), content: [
+        live(serviceState, () => [status().core_version, status().core_type, status().running, status().hijack, !!state.status, state.config.config, state.config.proxy]),
         E('div', {class: 'service-settings'}, [
             field(_('Profile'), select(ref('config.profile'), profileChoices(), {optional: true, placeholder: _('Not selected')}), null, null, [
                 _('A subscription or an uploaded file, they are managed on the Profiles page.'),
