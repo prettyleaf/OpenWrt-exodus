@@ -155,7 +155,7 @@ button, input, select, textarea {
     display: flex;
     align-items: center;
     gap: 16px;
-    height: 56px;
+    height: 60px;
 }
 
 .brand {
@@ -200,6 +200,10 @@ button, input, select, textarea {
     display: flex;
     align-items: center;
     gap: 2px;
+    padding: 4px;
+    border: 1px solid var(--border);
+    border-radius: calc(var(--radius) + 2px);
+    background: var(--card);
     min-width: 0;
     overflow-x: auto;
     scrollbar-width: none;
@@ -224,8 +228,9 @@ button, input, select, textarea {
 }
 
 .nav a.active {
-    color: var(--foreground);
-    background: var(--accent);
+    color: var(--primary-foreground);
+    background: var(--primary);
+    font-weight: 600;
 }
 
 .header-actions {
@@ -251,9 +256,8 @@ button, input, select, textarea {
 
     .nav {
         order: 3;
-        width: calc(100% + 32px);
-        margin: 0 -16px;
-        padding: 0 16px 8px;
+        width: 100%;
+        margin-bottom: 8px;
     }
 }
 
@@ -343,163 +347,189 @@ main.container {
     height: 100%;
 }
 
-/* the state of the service and its buttons, next to what it runs */
-.service-grid {
-    gap: 16px 32px;
-}
-
-.service-grid > .stack {
-    align-content: start;
-}
-
-/* both columns end together: the rows of the state spread, the power button goes down */
-.service-grid > .stack:first-child {
-    grid-template-rows: auto 1fr;
-    align-content: stretch;
-}
-
-.service-grid > .stack:first-child .info-list {
-    align-content: space-between;
-}
-
-.service-grid > .stack:last-child {
-    grid-template-rows: auto 1fr;
-    align-content: stretch;
-}
-
-.service-grid .service-power {
-    align-self: end;
-}
-
-/* a switch without a description in one line, as high as a select or a button */
-.field-switch.compact {
+/* what the saved config runs, in short, in the row of the state: one column each, a line between them */
+.facts {
+    display: flex;
+    flex-wrap: wrap;
+    flex: 1 1 auto;
+    gap: 8px 0;
     min-width: 0;
-    min-height: 36px;
-    padding: 6px 12px;
+    margin: 0;
 }
 
-/* the power of the service on the left, autostart over the dashboard button on the right, as wide as the wider of them */
-.service-power {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 8px;
-}
-
-.service-power .power {
-    grid-row: 1 / span 2;
-    height: auto;
-    min-height: 36px;
-    white-space: normal;
-    text-align: center;
-    line-height: 1.2;
-}
-
-.service-power > .field-switch,
-.service-power > .btn {
-    grid-column: 2;
-}
-
-/* dim when the service is off, bright when it is on, a sweep while it changes */
-.power {
-    flex: 1;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
+.fact {
     min-width: 0;
-    height: 36px;
-    padding: 0 12px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    background: var(--muted);
+    padding: 2px 20px;
+    border-left: 1px solid var(--border);
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+.fact dt {
     color: var(--muted-foreground);
-    font: inherit;
-    font-size: 14px;
+}
+
+.fact dd {
+    margin: 2px 0 0;
     font-weight: 500;
-    white-space: nowrap;
-    cursor: pointer;
-    transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+    overflow-wrap: anywhere;
 }
 
-.power:hover:not(:disabled) {
-    color: var(--foreground);
-    border-color: var(--input);
+@media (max-width: 767px) {
+    .facts {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        flex-basis: 100%;
+        gap: 12px;
+    }
+
+    .fact {
+        padding: 0;
+        border-left: 0;
+    }
 }
 
-.power:disabled {
-    cursor: default;
+[data-tone="on"] {
+    --tone: var(--success);
 }
 
-.power-icon {
+[data-tone="off"] {
+    --tone: var(--destructive);
+}
+
+[data-tone="info"] {
+    --tone: var(--primary);
+}
+
+.fact dd[data-tone] {
+    color: var(--tone);
+}
+
+/* the state of the service: its icon and text on the left, the dashboard and the power on the right */
+.service-body {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px 24px;
+}
+
+.service-body > .row {
+    margin-left: auto;
+}
+
+@media (max-width: 767px) {
+    .service-body > .row {
+        flex-basis: 100%;
+        flex-wrap: nowrap;
+    }
+
+    .service-body > .row > .btn {
+        flex: 1 1 0;
+        min-width: 0;
+    }
+}
+
+.service-state {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.service-state:not([data-tone]) {
+    --tone: var(--muted-foreground);
+}
+
+.service-state strong {
+    color: var(--tone);
+    font-weight: 600;
+}
+
+.service-state p {
+    margin-top: 2px;
+    color: var(--muted-foreground);
+    font-size: 13px;
+}
+
+.state-icon {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     flex: none;
-    width: 24px;
-    height: 24px;
-    border-radius: 50%;
-    background: color-mix(in srgb, currentColor 14%, transparent);
-    transition: box-shadow 0.2s;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--input);
+    border-radius: var(--radius);
+    color: var(--tone);
+    background: var(--background);
 }
 
-.power-icon svg {
-    width: 14px;
-    height: 14px;
+.service-state[data-tone] .state-icon {
+    border-color: var(--tone);
 }
 
-.power-on,
-.power-on:hover:not(:disabled) {
-    color: var(--success);
-    background: color-mix(in srgb, var(--success) 12%, transparent);
-    border-color: color-mix(in srgb, var(--success) 45%, transparent);
+.state-icon svg {
+    width: 20px;
+    height: 20px;
 }
 
-.power-on .power-icon {
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--success) 20%, transparent), 0 0 12px color-mix(in srgb, var(--success) 45%, transparent);
-}
-
-.power-starting,
-.power-stopping {
-    background-image: linear-gradient(90deg, transparent 0%, color-mix(in srgb, currentColor 16%, transparent) 50%, transparent 100%);
-    background-size: 50% 100%;
-    background-repeat: no-repeat;
-    animation: power-sweep 1.2s ease-in-out infinite;
-}
-
-.power-starting {
-    color: var(--success);
-    border-color: color-mix(in srgb, var(--success) 30%, transparent);
-}
-
-.power-starting .power-icon,
-.power-stopping .power-icon {
+.service-state.pending .state-icon {
     animation: power-pulse 1.2s ease-in-out infinite;
-}
-
-@keyframes power-sweep {
-    from {
-        background-position: -100% 0;
-    }
-    to {
-        background-position: 200% 0;
-    }
 }
 
 @keyframes power-pulse {
     0%, 100% {
-        box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 40%, transparent);
+        box-shadow: 0 0 0 0 color-mix(in srgb, var(--tone) 40%, transparent);
     }
     50% {
-        box-shadow: 0 0 0 5px color-mix(in srgb, currentColor 0%, transparent);
+        box-shadow: 0 0 0 5px color-mix(in srgb, var(--tone) 0%, transparent);
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .power-starting,
-    .power-stopping,
-    .power-starting .power-icon,
-    .power-stopping .power-icon {
+    .service-state.pending .state-icon {
         animation: none;
+    }
+}
+
+/* a label on the left of its control, one row each, as on the openwrt overview */
+.form-rows {
+    display: grid;
+}
+
+.form-rows > .field {
+    grid-template-columns: minmax(10rem, 18rem) minmax(0, 1fr);
+    align-items: center;
+    gap: 8px 24px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.form-rows > .field:first-child {
+    padding-top: 0;
+}
+
+.form-rows > .field > :nth-child(n + 2) {
+    grid-column: 2;
+    justify-self: start;
+}
+
+.form-rows .select {
+    width: min(100%, 22rem);
+}
+
+@media (max-width: 767px) {
+    .form-rows > .field {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .form-rows > .field > :nth-child(n + 2) {
+        grid-column: 1;
+    }
+
+    .form-rows .select {
+        width: 100%;
     }
 }
 
@@ -542,9 +572,8 @@ main.container {
     gap: 16px;
     padding: 20px 0;
     border: 1px solid var(--border);
-    border-radius: calc(var(--radius) + 4px);
+    border-radius: calc(var(--radius) + 2px);
     background: var(--card);
-    box-shadow: var(--shadow-xs);
     min-width: 0;
 }
 
@@ -553,11 +582,14 @@ main.container {
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
     gap: 6px 12px;
-    padding: 0 20px;
+    margin: 0 20px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
     min-height: 24px;
 }
 
 .card-title {
+    font-size: 15px;
     font-weight: 600;
     line-height: 1.2;
     display: flex;
@@ -603,7 +635,11 @@ main.container {
         padding: 20px 0;
     }
 
-    .card-header, .card-content, .card-footer {
+    .card-header {
+        margin: 0 16px;
+    }
+
+    .card-content, .card-footer {
         padding-left: 16px;
         padding-right: 16px;
     }
@@ -742,12 +778,22 @@ main.container {
 
 .btn-destructive-outline {
     background: transparent;
-    border-color: color-mix(in srgb, var(--destructive) 40%, transparent);
+    border-color: color-mix(in srgb, var(--destructive) 70%, transparent);
     color: var(--destructive);
 }
 
 .btn-destructive-outline:hover {
     background: color-mix(in srgb, var(--destructive) 10%, transparent);
+}
+
+.btn-primary-outline {
+    background: transparent;
+    border-color: color-mix(in srgb, var(--primary) 70%, transparent);
+    color: var(--primary);
+}
+
+.btn-primary-outline:hover {
+    background: color-mix(in srgb, var(--primary) 10%, transparent);
 }
 
 .btn-sm {
@@ -1320,18 +1366,25 @@ main.container {
 .segmented {
     display: inline-flex;
     justify-self: start;
-    padding: 3px;
-    border-radius: var(--radius);
-    background: var(--muted);
+    gap: 8px;
     max-width: 100%;
     flex-wrap: wrap;
 }
 
 .segmented .tabs-trigger {
-    height: 30px;
+    height: 36px;
+    border-color: var(--input);
+    background: var(--card);
+    color: var(--foreground);
+    font-weight: 600;
     white-space: normal;
     text-align: left;
-    color: var(--muted-foreground);
+}
+
+:root .segmented .tabs-trigger.active {
+    border-color: var(--primary);
+    background: color-mix(in srgb, var(--primary) 12%, var(--card));
+    box-shadow: inset 0 0 0 2px var(--card), inset 0 0 0 3px var(--primary);
 }
 
 /* ---------- table ---------- */
