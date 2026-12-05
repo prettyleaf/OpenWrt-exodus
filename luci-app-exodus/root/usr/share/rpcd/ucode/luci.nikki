@@ -49,6 +49,16 @@ function package_version(name) {
 	return length(version) > 0 ? version : null;
 }
 
+// the folder of the panel the core serves, null when the address in the config could leave /etc/nikki/run
+function ui_dir(uci) {
+	const ui_path = uci.get('nikki', 'mixin', 'ui_path') ?? 'ui';
+	const ui_name = uci.get('nikki', 'mixin', 'ui_name') ?? '';
+	if (!match(`${ui_path}/${ui_name}`, /^[A-Za-z0-9._\/-]*$/) || index(ui_path, '..') >= 0 || index(ui_name, '..') >= 0 || index(ui_name, '/') >= 0) {
+		return null;
+	}
+	return (substr(ui_path, 0, 1) == '/' ? ui_path : `/etc/nikki/run/${ui_path}`) + (ui_name != '' ? `/${ui_name}` : '');
+}
+
 function release_branch() {
 	const release = {};
 	for (let line in split(readfile('/etc/openwrt_release') ?? '', '\n')) {
@@ -222,6 +232,23 @@ const methods = {
 			return { success: success };
 		}
 	},
+	// the colors of exodus for miboard: the panel gets them by the theme= parameter and takes plain http only from its own origin,
+	// so the file goes next to the panel once it is downloaded
+	dashboard_theme: {
+		call: function() {
+			const uci = cursor();
+			uci.load('nikki');
+			const dir = ui_dir(uci);
+			const theme = readfile('/usr/share/exodus/miboard-theme.css');
+			if (dir == null || theme == null || !access(`${dir}/index.html`)) {
+				return { success: false };
+			}
+			if (readfile(`${dir}/exodus-theme.css`) != theme) {
+				writefile(`${dir}/exodus-theme.css`, theme);
+			}
+			return { success: true };
+		}
+	},
 	hard_update: {
 		call: function() {
 			// runs in background, restart may take longer than the rpc timeout
@@ -318,10 +345,8 @@ const methods = {
 			// when the latest version is written in its code; a branch (gh-pages) has no versions
 			let dashboard = null;
 			const ui_url = uci.get('nikki', 'mixin', 'ui_url') ?? '';
-			const ui_path = uci.get('nikki', 'mixin', 'ui_path') ?? 'ui';
-			const ui_name = uci.get('nikki', 'mixin', 'ui_name') ?? '';
-			if (ui_url != '' && match(`${ui_path}/${ui_name}`, /^[A-Za-z0-9._\/-]*$/) && index(ui_path, '..') < 0 && index(ui_name, '..') < 0 && index(ui_name, '/') < 0) {
-				const ui_dir = (substr(ui_path, 0, 1) == '/' ? ui_path : `/etc/nikki/run/${ui_path}`) + (ui_name != '' ? `/${ui_name}` : '');
+			const ui = ui_dir(uci);
+			if (ui_url != '' && ui != null) {
 				const pinned = match(ui_url, /^https:\/\/github\.com\/[^\/]+\/[^\/]+\/releases\/download\/([A-Za-z0-9._-]+)\//);
 				let ui_latest = pinned ? pinned[1] : null;
 				const repo = match(ui_url, /^https:\/\/github\.com\/([A-Za-z0-9._-]+\/[A-Za-z0-9._-]+)\/releases\/latest\/download\//);
@@ -337,19 +362,19 @@ const methods = {
 						ui_latest = found ? found[1] : null;
 					}
 				}
-				const ui_installed = access(`${ui_dir}/index.html`) ? true : false;
+				const ui_installed = access(`${ui}/index.html`) ? true : false;
 				let ui_version = null;
 				if (ui_installed) {
 					let built = null;
 					try {
-						built = json(readfile(`${ui_dir}/version.json`) ?? '')?.version;
+						built = json(readfile(`${ui}/version.json`) ?? '')?.version;
 					} catch (e) {
 					}
 					if (type(built) == 'string' && match(built, /^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$/)) {
 						ui_version = `v${built}`;
 					} else if (pinned) {
 						ui_version = pinned[1];
-					} else if (ui_latest != null && system(`grep -q -r -F '${ltrim(ui_latest, 'v')}' '${ui_dir}/assets' 2>/dev/null`) == 0) {
+					} else if (ui_latest != null && system(`grep -q -r -F '${ltrim(ui_latest, 'v')}' '${ui}/assets' 2>/dev/null`) == 0) {
 						ui_version = ui_latest;
 					}
 				}

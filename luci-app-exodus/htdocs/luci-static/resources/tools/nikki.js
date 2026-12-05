@@ -53,6 +53,12 @@ const callNikkiSubscriptionMeta = rpc.declare({
     expect: { '': {} }
 });
 
+const callNikkiDashboardTheme = rpc.declare({
+    object: 'luci.nikki',
+    method: 'dashboard_theme',
+    expect: { '': {} }
+});
+
 const callNikkiAPI = rpc.declare({
     object: 'luci.nikki',
     method: 'api',
@@ -254,6 +260,11 @@ return baseclass.extend({
         }
 
         const host = window.location.hostname;
+        const address = host.includes(':') && !host.startsWith('[') ? `[${host}]` : host;
+        const path = uiName ? `/ui/${uiName}/` : '/ui/';
+        const origin = `${protocol}://${address}:${port}`;
+        // theme: the colors of exodus, rpcd copies miboard-theme.css next to the panel, miboard takes plain http only from its own origin
+        await L.resolveDefault(callNikkiDashboardTheme(), null);
         // the update page of exodus updates the core, so miboard and zashboard hide their own core update; tun is a mode of the mixin here and stays
         const params = {
             host: host,
@@ -261,7 +272,8 @@ return baseclass.extend({
             port: port,
             secret: apiSecret,
             label: 'Exodus',
-            disableUpgradeCore: '1'
+            disableUpgradeCore: '1',
+            theme: `${origin}${path}exodus-theme.css`
         };
         await uci.load('nikki');
         const profileName = uci.get('nikki', 'config', 'profile') ?? '';
@@ -274,9 +286,7 @@ return baseclass.extend({
         const query = new URLSearchParams(params).toString();
         // zashboard, metacubexd and miboard keep the backends they know and take a new secret of the link only on their setup page, yacd reads the query
         const setup = /yacd/i.test(profile['external-ui-url'] ?? '') ? '' : `#/setup?${query}`;
-        const address = host.includes(':') && !host.startsWith('[') ? `[${host}]` : host;
-        const path = uiName ? `/ui/${uiName}/` : '/ui/';
-        return `${protocol}://${address}:${port}${path}?${query}${setup}`;
+        return `${origin}${path}?${query}${setup}`;
     },
 
     openDashboard: async function () {

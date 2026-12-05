@@ -6,13 +6,20 @@
 // the dashboard of the core (MIBoard by default) in a frame of its own page
 // the core serves it on its api port, so it is shown while the service runs
 
-// the frame reaches the bottom of the window, whatever the theme puts over it
+// the frame reaches the bottom of the window, whatever the theme puts over it,
+// and spreads over the area that holds the content of luci: the whole window in bootstrap, the part next to the menu in argon
 function fitFrame(frame) {
     const fit = function () {
         if (!frame.isConnected) {
             window.removeEventListener('resize', fit);
             return;
         }
+        const area = (document.getElementById('maincontent') ?? frame.parentNode).parentNode.getBoundingClientRect();
+        const box = frame.parentNode.getBoundingClientRect();
+        const left = Math.min(box.left, area.left + 16);
+        const right = Math.max(box.right, area.right - 16);
+        frame.style.marginLeft = `${left - box.left}px`;
+        frame.style.width = `${right - left}px`;
         const top = frame.getBoundingClientRect().top + window.scrollY;
         frame.style.height = `${Math.max(480, window.innerHeight - top - 16)}px`;
     };
@@ -66,7 +73,7 @@ return view.extend({
                 title: _('Dashboard'),
                 allow: 'clipboard-read; clipboard-write; fullscreen',
                 referrerpolicy: 'no-referrer',
-                style: 'display: block; width: 100%; height: 640px; border: 1px solid rgba(127, 127, 127, .3); border-radius: 6px; background: transparent'
+                style: 'display: block; width: 100%; height: 640px; border: 0; border-radius: 8px; background: transparent'
             });
             fitFrame(frame);
             body = frame;
