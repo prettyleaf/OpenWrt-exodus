@@ -1060,10 +1060,16 @@ function openDashboard() {
     const host = window.location.hostname;
     const path = info.ui_name ? `/ui/${info.ui_name}/` : '/ui/';
     const origin = `${protocol}://${host.includes(':') && !host.startsWith('[') ? `[${host}]` : host}:${port}`;
-    const query = new URLSearchParams({
+    const params = {
         host: host, hostname: host, port: port, secret: info.secret || '', label: 'Exodus',
         disableUpgradeCore: '1', disableTunMode: '1', theme: `${origin}${path}exodus-theme.css`
-    }).toString();
+    };
+    // global-mode: false of the provider of the running subscription hides the mode switch of miboard, the other panels ignore it
+    const profile = state.config.config.profile || '';
+    if (profile.startsWith('subscription:') && (state.subscriptionStates[profile.substring('subscription:'.length)] || {}).global_mode === false) {
+        params.hideMode = '1';
+    }
+    const query = new URLSearchParams(params).toString();
     // zashboard and metacubexd keep the backends they know and take a new secret of the link only on their setup page, yacd reads the query
     const setup = /yacd/i.test(info.ui_url || '') ? '' : `#/setup?${query}`;
     window.open(`${origin}${path}?${query}${setup}`, '_blank', 'noopener');
