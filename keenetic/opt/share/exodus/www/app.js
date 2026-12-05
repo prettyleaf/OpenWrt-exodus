@@ -832,7 +832,7 @@ function renderSavebar() {
     append(clear(document.getElementById('savebar')), [
         E('div', { class: 'savebar-text' }, [E('span', { class: 'dot' }), _('Unsaved changes')]),
         E('div', { class: 'row' }, [
-            btn(_('Reset'), { variant: 'ghost', size: 'sm', onClick: resetDraft }),
+            btn(_('Reset'), { variant: 'destructive-outline', size: 'sm', onClick: resetDraft }),
             btn(_('Save'), { variant: 'outline', size: 'sm', onClick: () => save('none') }),
             btn(_('Save & Apply'), { size: 'sm', onClick: () => save('restart') })
         ])
@@ -1265,121 +1265,126 @@ function providerCard() {
     ]));
 }
 
-// a switch without a description in one line, as high as a select or a button
-function compactSwitch(el) {
-    el.classList.add('compact');
-    return el;
-}
-
-// a start or a stop sent to the router: the button shows it until the state changes or for a while
+// a start or a stop sent to the router: the panel shows it until the state changes or for a while
 let powerPending = null;
 
-// the power of the service in one button: dim when it is off, bright when it is on, animated while it changes;
-// it is as high as the two controls stacked next to it, the given switch over the dashboard button
-function servicePower(side) {
-    const wrap = E('div', { class: 'service-power' });
-    const draw = () => {
-        const status = state.status;
-        const running = !!(status && status.running);
-        if (powerPending && (Date.now() > powerPending.until || (powerPending.op === 'start') === running)) {
+// what the saved config runs, in short: the profile, the devices, autostart and the core
+function facts() {
+    const fact = (title, value, tone) => E('div', { class: 'fact' }, [E('dt', {}, title), E('dd', { 'data-tone': tone || null }, value)]);
+    const c = state.config;
+    const s = state.status || {};
+    const count = (c.proxy.access_items || []).length;
+    let devices;
+    if (!c.proxy.enabled) {
+        devices = _('Proxy off');
+    } else if (c.proxy.access_mode === 'include') {
+        devices = `${_('Only selected')} · ${count}`;
+    } else {
+        devices = count ? `${_('All except selected')} · ${count}` : _('All devices');
+    }
+    const core = s.core_version ? `${CORE_TITLES[s.core_type] || s.core_type || 'Mihomo'} ${s.core_version}` : '—';
+    return E('dl', { class: 'facts' }, [
+        fact(_('Profile'), profileTitle(c.config.profile) || '—'),
+        fact(_('Devices'), devices),
+        fact(_('Autostart'), c.config.enabled ? _('Enabled') : _('Disabled'), c.config.enabled ? 'on' : null),
+        fact(_('Core'), core)
+    ]);
+}
+
+// the state of the service with its icon, the dashboard and the start or the stop on the right
+function serviceState() {
+    const s = state.status;
+    const running = !!(s && s.running);
+    if (powerPending && (Date.now() > powerPending.until || (powerPending.op === 'start') === running)) {
+        powerPending = null;
+    }
+    let view = !s ? 'unknown' : running ? 'on' : 'off';
+    if (powerPending) {
+        view = powerPending.op === 'start' ? 'starting' : 'stopping';
+    }
+    const titles = { unknown: _('Unknown'), off: _('Stopped'), on: _('Running'), starting: _('Turning on…'), stopping: _('Turning off…') };
+    let text = '';
+    if (view === 'off') {
+        text = _('The traffic goes directly, start the service to turn the proxy on.');
+    } else if (view === 'on') {
+        if (!state.config.proxy.enabled) {
+            text = _('The proxy is turned off in Settings, the traffic goes directly.');
+        } else if (s.hijack) {
+            text = _('The connections are shown in the dashboard.');
+        } else {
+            text = _('The core runs, the rules of the proxy are not applied yet.');
+        }
+    }
+    const tone = { on: 'on', starting: 'info', stopping: 'info' }[view] || null;
+    const power = (op) => async () => {
+        powerPending = { op: op, until: Date.now() + 20000 };
+        refreshViews();
+        // a state that does not change in time brings the buttons back
+        setTimeout(refreshViews, 20500);
+        try {
+            await serviceOp(op);
+        } catch (e) {
             powerPending = null;
+            refreshViews();
         }
-        let view = !status ? 'unknown' : running ? 'on' : 'off';
-        if (powerPending) {
-            view = powerPending.op === 'start' ? 'starting' : 'stopping';
-        }
-        const labels = { unknown: _('Unknown'), off: _('Turned off'), on: _('Turned on'), starting: _('Turning on…'), stopping: _('Turning off…') };
-        const power = E('button', {
-            type: 'button',
-            class: `power power-${view}`,
-            disabled: view === 'unknown' || powerPending ? true : null,
-            'aria-pressed': running ? 'true' : 'false',
-            title: running ? _('Turn off the service') : _('Turn on the service')
-        }, [E('span', { class: 'power-icon' }, icon('power')), E('span', {}, labels[view])]);
-        power.addEventListener('click', async () => {
-            const op = running ? 'stop' : 'start';
-            powerPending = { op: op, until: Date.now() + 20000 };
-            draw();
-            // a state that does not change in time brings the button back
-            setTimeout(draw, 20500);
-            try {
-                await serviceOp(op);
-            } catch (e) {
-                powerPending = null;
-                draw();
-            }
-        });
-        append(clear(wrap), [
-            power,
-            side,
-            btn(_('Dashboard'), { variant: 'outline', icon: 'dashboard', disabled: !running, onClick: () => { location.hash = '#/dashboard'; } })
-        ]);
     };
-    draw();
-    return wrap;
+    let action = null;
+    if (view === 'on') {
+        action = btn(_('Stop'), { variant: 'destructive-outline', icon: 'square', onClick: power('stop') });
+    } else if (view === 'off') {
+        action = btn(_('Start'), { icon: 'play', onClick: power('start') });
+    }
+    return E('div', { class: 'service-body' }, [
+        E('div', { class: `service-state${powerPending ? ' pending' : ''}`, 'data-tone': tone }, [
+            E('span', { class: 'state-icon' }, icon('power')),
+            E('div', {}, [E('strong', {}, titles[view]), text ? E('p', {}, text) : null])
+        ]),
+        facts(),
+        E('div', { class: 'row' }, [
+            btn(_('Open dashboard'), { variant: 'primary-outline', icon: 'dashboard', disabled: !running || !!powerPending, onClick: () => { location.hash = '#/dashboard'; } }),
+            action
+        ])
+    ]);
+}
+
+function refreshViews() {
+    liveViews.forEach((update) => update());
 }
 
 function pageStatus() {
     const d = state.draft;
     const status = () => state.status || {};
 
-    // the state of the service on the left; the profile, the power, autostart and the dashboard on the right
-    // autostart is made once, the power redraws with the state and takes it along
-    const autostart = compactSwitch(switchField(_('Autostart'), null, ref('config.enabled')));
     const service = card({
-        content: [
-            E('div', { class: 'grid-2 service-grid' }, [
-                E('div', { class: 'stack' }, [
-                    E('div', { class: 'card-title' }, _('Service')),
-                    live(() => {
-                        const s = status();
-                        const core = s.core_version ? `${s.core_version} · ${CORE_TITLES[s.core_type] || s.core_type || 'Mihomo'}` : '—';
-                        let proxy;
-                        if (!state.config.proxy.enabled) {
-                            proxy = badge(_('Off'), 'outline');
-                        } else if (s.running && s.hijack) {
-                            proxy = badge(_('Active'), 'success');
-                        } else {
-                            proxy = badge(_('Inactive'), 'secondary');
-                        }
-                        return infoList([
-                            [_('Exodus'), E('span', { class: 'mono' }, s.app_version || '—')],
-                            [_('Core'), E('span', { class: 'mono' }, core)],
-                            [_('Profile'), profileTitle(state.config.config.profile) || '—'],
-                            [_('Proxy'), proxy]
-                        ]);
-                    }, () => [status().app_version, status().core_version, status().core_type, status().running, status().hijack])
-                ]),
-                E('div', { class: 'stack' }, [
-                    field(_('Profile'), select(ref('config.profile'), profileChoices(), { optional: true, placeholder: _('Not selected') }), null, null, [
-                        _('A subscription or an uploaded file, they are managed on the Profiles page.'),
-                        _('On every start the profile is merged with the settings of Exodus and the mixin file, a subscription is downloaded again unless its update is manual.'),
-                        _('Save & Apply restarts the service with the chosen profile.'),
-                        E('p', {}, [E('strong', {}, _('Autostart')), E('br'), _('Start the service when the router boots.')])
-                    ]),
-                    live(() => servicePower(autostart), () => [status().running, !!state.status])
-                ])
-            ])
-        ]
+        title: _('Service status'),
+        content: live(serviceState, () => [status().running, status().hijack, !!state.status, status().core_version, status().core_type, state.config.config, state.config.proxy, powerPending && powerPending.op])
     });
 
     const modeInfo = (key, text) => E('p', {}, [E('strong', {}, key), E('br'), text]);
-    const devices = card({
-        title: _('Devices'),
+    const settings = card({
+        title: _('Profile and devices'),
         content: [
-            d.proxy.enabled !== true ? alertBox('warning', null, _('The proxy is turned off in Settings, the selection has no effect.')) : null,
-            field(_('Mode'), segmented(ref('proxy.access_mode'), [['exclude', _('All except selected')], ['include', _('Only selected')]]), null, null, [
-                modeInfo(_('All except selected'), _('All devices go through the proxy, the selected ones go directly.')),
-                modeInfo(_('Only selected'), _('Only the selected devices go through the proxy, the others go directly.')),
-                _('A segment matches all its devices, a Wi-Fi point matches the devices connected to it (synced every 30 seconds), a device is matched by its MAC with IPv4 and IPv6. DNS follows the choice: proxied devices ask the core, the others ask the router.')
+            E('div', { class: 'form-rows' }, [
+                field(_('Profile'), select(ref('config.profile'), profileChoices(), { optional: true, placeholder: _('Not selected') }), null, null, [
+                    _('A subscription or an uploaded file, they are managed on the Profiles page.'),
+                    _('On every start the profile is merged with the settings of Exodus and the mixin file, a subscription is downloaded again unless its update is manual.'),
+                    _('Save & Apply restarts the service with the chosen profile.')
+                ]),
+                field(_('Autostart'), switchControl(ref('config.enabled')), null, null, [_('Start the service when the router boots.')]),
+                field(_('Mode'), segmented(ref('proxy.access_mode'), [['exclude', _('All except selected')], ['include', _('Only selected')]]), null, null, [
+                    modeInfo(_('All except selected'), _('All devices go through the proxy, the selected ones go directly.')),
+                    modeInfo(_('Only selected'), _('Only the selected devices go through the proxy, the others go directly.')),
+                    _('A segment matches all its devices, a Wi-Fi point matches the devices connected to it (synced every 30 seconds), a device is matched by its MAC with IPv4 and IPv6. DNS follows the choice: proxied devices ask the core, the others ask the router.')
+                ])
             ]),
+            d.proxy.enabled !== true ? alertBox('warning', null, _('The proxy is turned off in Settings, the selection has no effect.')) : null,
             devicePicker()
         ]
     });
 
     return [
         pageHeader(_('Status')),
-        E('div', { class: 'stack' }, [providerCard(), service, devices])
+        E('div', { class: 'stack' }, [providerCard(), service, settings])
     ];
 }
 
